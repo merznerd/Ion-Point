@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ion Point | Advanced Chemistry File Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Scientific Dark Theme - High Contrast */
+            --bg-primary: #121621; /* Very Dark Slate Background */
+            --bg-secondary: #1f2533; /* Slightly lighter dark background */
+            --accent-blue: #00bcd4; /* Vibrant Cyan/Teal (Primary Action) */
+            --accent-cyan: #4fd1c5; /* Brighter Cyan (Secondary Accent/Highlight) */
+            --text-light: #f0f4f8; /* Near-White Text */
+            --text-muted: #a0aec0; /* Grey Muted Text */
+            --card-bg: rgba(255, 255, 255, 0.08); /* Glass base */
+            --success: #48bb78;
+            --danger: #f56565;
+            --warning: #f6ad55;
+            --shadow-base: 0 10px 25px rgba(0, 0, 0, 0.4);
+            --border-glass: 2px solid rgba(255, 255, 255, 0.15); /* More defined border */
+            --divider: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-light);
+            transition: opacity 0.5s;
+        }
+
+        /* --- Welcome Page Styling --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f131a 0%, var(--bg-primary) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s, visibility 1s;
+        }
+
+        .chemistry-icon {
+            font-size: 110px;
+            color: var(--accent-blue);
+            animation: rotate-pulse 5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+            text-shadow: 0 0 25px var(--accent-blue);
+        }
+
+        @keyframes rotate-pulse {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+            50% { transform: scale(1.03) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 0.9; }
+        }
+
+        .welcome-title {
+            font-size: 4.5em;
+            margin: 30px 0 15px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.5em;
+            color: var(--text-muted);
+            margin-bottom: 70px;
+            font-weight: 400;
+        }
+
+        .enter-button {
+            padding: 20px 60px;
+            font-size: 1.3em;
+            border: none;
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 30px rgba(79, 209, 197, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .enter-button:hover {
+            background: #6af7e6;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 12px 35px rgba(79, 209, 197, 0.8);
+        }
+
+        /* --- Main App Layout --- */
+        #main-app {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s, visibility 1s;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Bar */
+        nav {
+            background: var(--bg-secondary);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            border-bottom: 3px solid var(--accent-blue);
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-content {
+            width: 95%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-box h2 {
+            font-size: 1.8em;
+            margin: 0;
+            color: var(--accent-blue);
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 10px 18px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease-in-out;
+            border-radius: 5px;
+        }
+
+        nav a i {
+            margin-right: 8px;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent-cyan);
+            border-bottom: 3px solid var(--accent-cyan);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+        }
+
+        /* Main Content Area */
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 50px auto;
+        }
+
+        .section {
+            margin-bottom: 60px;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-base);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: var(--border-glass);
+            transition: all 0.4s;
+        }
+
+        .section:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .section h2 {
+            color: var(--accent-blue);
+            border-bottom: 3px solid var(--accent-cyan);
+            padding-bottom: 18px;
+            margin-top: 0;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            font-weight: 800;
+            font-size: 2em;
+            letter-spacing: 1px;
+        }
+
+        .section h2 i {
+            margin-right: 15px;
+            color: var(--accent-cyan);
+            font-size: 1.1em;
+        }
+        
+        /* Header Content Separator */
+        .header-section {
+            background: var(--bg-secondary);
+            border: 3px solid var(--accent-blue);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 50px;
+        }
+
+        /* --- Topic Grid --- */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+            margin-top: 25px;
+        }
+
+        .topic-card {
+            background: rgba(31, 37, 51, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            transition: transform 0.3s, background 0.3s, border-color 0.3s;
+            cursor: pointer;
+            border-left: 5px solid var(--accent-cyan);
+        }
+
+        .topic-card:hover {
+            transform: translateY(-8px);
+            background: rgba(31, 37, 51, 1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border-left: 5px solid var(--accent-blue);
+        }
+
+        .topic-card h3 {
+            margin-top: 0;
+            color: var(--accent-cyan);
+            font-size: 1.5em;
+            font-weight: 700;
+            border-bottom: var(--divider);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .topic-card p {
+            font-size: 1.05em;
+            line-height: 1.7;
+            color: var(--text-muted);
+            min-height: 40px;
+        }
+
+        .topic-card a {
+            color: var(--accent-blue);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        /* --- Upload Section --- */
+        .drop-area {
+            border: 5px dashed var(--accent-blue);
+            border-radius: 25px;
+            padding: 70px 20px;
+            background: rgba(0, 188, 212, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .drop-area.highlight {
+            border-color: var(--success);
+            background: rgba(72, 187, 120, 0.25);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 70px;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+        }
+        
+        #upload-status {
+            font-size: 1.2em; 
+            font-weight: 700;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .upload-progress-container {
+            margin-top: 30px;
+            height: 18px;
+            background: var(--bg-secondary);
+            border-radius: 9px;
+            overflow: hidden;
+            display: none;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+        }
+
+        .upload-progress-bar {
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--success));
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+        
+        #file-metadata-form {
+            padding: 25px; 
+            background: rgba(0,0,0,0.3); 
+            border-radius: 12px; 
+            border: 1px solid var(--divider);
+        }
+
+        /* --- File List Table --- */
+        .controls-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .controls-bar input, .controls-bar select {
+            padding: 14px;
+            background: var(--bg-secondary);
+            color: var(--text-light);
+            border: 1px solid var(--divider);
+            border-radius: 10px;
+            font-size: 1em;
+            flex-grow: 1;
+            min-width: 180px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-base);
+        }
+
+        .file-table th, .file-table td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: var(--divider);
+        }
+
+        .file-table th {
+            background: var(--bg-secondary);
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .file-table tbody tr {
+            background: var(--card-bg);
+            transition: background 0.3s;
+        }
+
+        .file-table tbody tr:hover {
+            background: rgba(31, 37, 51, 0.5);
+        }
+
+        .file-action-btn {
+            background: var(--accent-blue);
+            color: var(--bg-primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 8px;
+            transition: all 0.2s;
+            font-size: 0.95em;
+            font-weight: 700;
+        }
+
+        .file-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.4);
+        }
+
+        .file-action-btn.view { background: var(--accent-cyan); color: var(--bg-primary); }
+        .file-action-btn.view:hover { background: #6af7e6; box-shadow: 0 4px 12px rgba(79, 209, 197, 0.5); }
+
+        .file-action-btn.delete { background: var(--danger); color: var(--text-light); }
+        .file-action-btn.delete:hover { background: #e55353; box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4); }
+
+        .file-action-btn.download { background: var(--success); color: var(--bg-primary); }
+        .file-action-btn.download:hover { background: #56c285; box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4); }
+
+        /* --- Modal Styling --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(18, 22, 33, 0.98); /* Very deep dark backdrop */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+        
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+            border: 3px solid var(--accent-blue);
+        }
+        
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content.viewer {
+            width: 90%;
+            max-width: 1100px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2.8em;
+            cursor: pointer;
+            color: var(--text-muted);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        /* Specific Viewer Styles */
+        #file-viewer-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            padding: 25px;
+            background: var(--bg-primary);
+            color: var(--text-light);
+            min-height: 400px;
+            text-align: center;
+            border-radius: 12px;
+            border: 1px solid var(--accent-cyan);
+            overflow: auto;
+        }
+        
+        /* --- Footer --- */
+        footer {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px;
+            font-size: 0.9em;
+            margin-top: 60px;
+            border-top: 5px solid var(--accent-cyan);
+        }
+        
+        /* --- Back To Top Button --- */
+        #back-to-top {
+            width: 60px;
+            height: 60px;
+            font-size: 2em;
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.6);
+            background: var(--accent-blue);
+            color: var(--text-light);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            cursor: pointer;
+            z-index: 100;
+            transition: background 0.3s;
+            display: none;
+        }
+
+        #back-to-top:hover {
+            background: var(--accent-cyan);
+        }
+
+        /* Utility classes */
+        .hide { display: none !important; }
+        .text-center { text-align: center; }
+        .text-success { color: var(--success) !important; }
+        .text-danger { color: var(--danger) !important; }
+        .text-warning { color: var(--warning) !important; }
+        .mt-20 { margin-top: 20px; }
+        .text-muted { color: var(--text-muted); }
+
+        /* Media Queries for Responsiveness */
+        @media (max-width: 768px) {
+            .welcome-title { font-size: 3.5em; }
+            .enter-button { padding: 15px 40px; font-size: 1.1em; }
+            .nav-links { gap: 10px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
+            nav a { padding: 8px 12px; font-size: 0.9em; }
+            .container { margin: 30px auto; }
+            .section { padding: 25px; border-radius: 15px; }
+            .section h2 { font-size: 1.6em; padding-bottom: 15px; }
+            .file-grid { gap: 20px; }
+            .file-table th, .file-table td { padding: 15px; }
+            .file-table td:nth-child(2),
+            .file-table th:nth-child(2) { display: none; }
+            .file-action-btn { padding: 8px 10px; font-size: 0.8em; margin-bottom: 5px; }
+            .controls-bar { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="welcome-screen">
+    <i class="fas fa-atom chemistry-icon"></i>
+    <div class="welcome-title">ION POINT</div>
+    <div class="welcome-subtitle">Advanced, secure, client-side chemical resource management.</div>
+    <button class="enter-button" onclick="transitionToMainApp()">
+        Access Repository <i class="fas fa-chevron-right"></i>
+    </button>
+</div>
+
+<div id="main-app">
+
+    <nav>
+        <div class="nav-content">
+            <div class="logo-box">
+                <h2><i class="fas fa-flask"></i> ION POINT</h2>
+            </div>
+            <div class="nav-links">
+                <a href="#topics" class="nav-link"><i class="fas fa-vial"></i> Topics</a>
+                <a href="#upload-section" class="nav-link"><i class="fas fa-upload"></i> Upload</a>
+                <a href="#all-files-section" class="nav-link"><i class="fas fa-list-alt"></i> Manager</a>
+                <a href="#help-section" class="nav-link"><i class="fas fa-question-circle"></i> Help</a>
+                <a href="#" onclick="history.back(); return false;" class="nav-link"><i class="fas fa-arrow-left"></i> Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="header-section">
+            <h1 style="color:var(--text-light); font-size:2.5em; margin-bottom: 5px;">Repository Dashboard</h1>
+            <p class="text-muted">Welcome. Your resources are synced locally using IndexedDB. Begin managing your files.</p>
+        </div>
+
+        <div class="section" id="topics">
+            <h2><i class="fas fa-microscope"></i> General Chemistry Topics</h2>
+            <div class="file-grid" id="topics-grid">
+                </div>
+        </div>
+
+        <div class="section" id="upload-section">
+            <h2><i class="fas fa-cloud-upload-alt"></i> Upload New Resource</h2>
+            <div class="drop-area" id="drop-area">
+                <input type="file" id="file-input" class="hide" multiple>
+                <div class="upload-icon"><i class="fas fa-file-upload"></i></div>
+                <p style="color:var(--text-light); font-weight: 600;">Drag & Drop files here, or click to browse.</p>
+                <p class="text-muted" style="font-size:0.95em;">Max size: **500 MB** per file. Supported: PDF, DOCX, PPTX, TXT, JPG, PNG.</p>
+            </div>
+            
+            <div id="upload-status" class="mt-20 text-center" style="font-size: 1.1em; font-weight: 600;"></div>
+
+            <div class="upload-progress-container" id="upload-progress-container">
+                <div class="upload-progress-bar" id="upload-progress-bar"></div>
+            </div>
+            
+
+            <div id="file-metadata-form" class="hide mt-20">
+                <h3 style="color:var(--accent-cyan);"><i class="fas fa-tag"></i> Assign Category</h3>
+                <label for="upload-category" class="text-muted" style="display:block; margin-bottom: 5px;">Select the most relevant chemistry topic:</label>
+                <select id="upload-category" style="width:100%; margin-bottom:20px;" class="controls-bar">
+                    </select>
+                <button class="file-action-btn download" style="width:100%; padding:15px; font-size: 1.1em;" onclick="processFileUpload()">
+                    <i class="fas fa-check-circle"></i> Complete Upload & Save File
+                </button>
+            </div>
+        </div>
+
+        <div class="section" id="all-files-section">
+            <h2><i class="fas fa-list-ul"></i> File Manager</h2>
+
+            <div class="controls-bar">
+                <input type="search" id="file-search" placeholder="Search files (name, category)...">
+                <select id="file-type-filter">
+                    <option value="">Filter by Type</option>
+                </select>
+                <select id="file-category-filter">
+                    <option value="">Filter by Category</option>
+                </select>
+            </div>
+
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-file-alt"></i> File Name</th>
+                        <th><i class="fas fa-tag"></i> Category</th>
+                        <th><i class="fas fa-cogs"></i> Type</th>
+                        <th><i class="fas fa-calendar-alt"></i> Date</th>
+                        <th><i class="fas fa-wrench"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="files-list">
+                    </tbody>
+            </table>
+            <p id="no-files-message" class="text-center mt-20 hide text-muted" style="font-style: italic;">No files found in the repository matching the criteria.</p>
+        </div>
+
+        <div class="section" id="help-section">
+            <h2><i class="fas fa-hands-helping"></i> Information & Guide</h2>
+            <ul style="list-style-type: none; padding-left: 0; margin-top: 20px;">
+                <li style="margin-bottom: 10px;"><i class="fas fa-angle-right" style="color:var(--accent-cyan); margin-right: 8px;"></i> **Storage Limit:** Files up to **500 MB** are accepted. Exceeding your browser's quota may cause storage failure.</li>
+                <li style="margin-bottom: 10px;"><i class="fas fa-angle-right" style="color:var(--accent-cyan); margin-right: 8px;"></i> **Viewing:** **TXT, JPG, PNG, and PDF** files can be viewed in the app. PDFs use an external viewer for full functionality.</li>
+                <li style="margin-bottom: 10px;"><i class="fas fa-angle-right" style="color:var(--danger); margin-right: 8px;"></i> **DOCX/PPTX:** Full in-app viewing is not possible; these must be **Downloaded** for accurate content display.</li>
+                <li style="margin-bottom: 10px;"><i class="fas fa-angle-right" style="color:var(--accent-cyan); margin-right: 8px;"></i> **Persistence:** Data is stored locally using IndexedDB and will not sync across devices.</li>
+            </ul>
+             <button class="file-action-btn delete mt-20" onclick="confirmClearAllFiles()" style="margin: 20px auto; display: block; padding: 12px 30px;">
+                 <i class="fas fa-trash-alt"></i> Clear ALL Stored Files (DANGER)
+             </button>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>© 2025 ION POINT | Chemistry File Repository | Developed with Client-Side Persistence</p>
+    </footer>
+
+    <div id="file-viewer-modal" class="modal">
+        <div class="modal-content viewer">
+            <button class="close-btn" onclick="closeModal('file-viewer-modal')">&times;</button>
+            <h3 id="viewer-file-name" style="color:var(--text-light); border-bottom: 1px solid var(--accent-cyan); padding-bottom: 15px; margin-bottom: 20px;">File View</h3>
+            <div class="modal-body">
+                <div id="file-viewer-content">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content" style="width: 380px; text-align: center;">
+            <h3 style="color:var(--danger); margin-bottom: 10px;"><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+            <p id="confirm-message" class="text-muted">Are you sure you want to permanently delete this file from your local repository?</p>
+            <button class="confirm-yes file-action-btn delete" id="confirm-delete-btn" style="margin: 20px 10px 0; padding: 12px 25px;"> Yes, Delete</button>
+            <button class="confirm-no file-action-btn" onclick="closeModal('delete-confirm-modal')" style="background: var(--bg-secondary); color: var(--text-light); margin: 20px 10px 0; padding: 12px 25px;"> Cancel</button>
+        </div>
+    </div>
+    
+    <div id="clear-all-confirm-modal" class="modal">
+        <div class="modal-content" style="width: 450px; text-align: center;">
+            <h3 style="color:var(--danger); margin-bottom: 10px;"><i class="fas fa-skull-crossbones"></i> DELETE ENTIRE REPOSITORY</h3>
+            <p class="text-warning" style="font-weight: bold;">WARNING: This action is irreversible.</p>
+            <p id="confirm-message-clear" class="text-muted">Are you absolutely sure you want to clear **ALL** files and data from your local Ion Point repository?</p>
+            <button class="confirm-yes file-action-btn delete" id="confirm-clear-all-btn" style="margin: 20px 10px 0; padding: 12px 30px;"><i class="fas fa-check-double"></i> YES, CLEAR ALL DATA</button>
+            <button class="confirm-no file-action-btn" onclick="closeModal('clear-all-confirm-modal')" style="background: var(--bg-secondary); color: var(--text-light); margin: 20px 10px 0; padding: 12px 25px;"> Cancel</button>
+        </div>
+    </div>
+
+
+    <div id="back-to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+</div>
+
+<script>
+    // --- Configuration and Data ---
+    const DB_NAME = 'IonPointDB';
+    const STORE_NAME = 'chemistryFiles';
+    const MAX_FILE_SIZE_MB = 500; 
+    const TOPICS = [
+        { id: 'matter', name: 'Matter', description: 'States of matter, physical and chemical properties, and changes.', icon: 'atom' },
+        { id: 'gases', name: 'Gases', description: 'Gas laws, behavior of gases, and real-life applications.', icon: 'wind' },
+        { id: 'solutions', name: 'Aqueous Solutions', description: 'Solutions in water, solubility, concentration, and reactions.', icon: 'tint' },
+        { id: 'measurements', name: 'Matter and Measurements', description: 'Scientific measurements, units, significant figures, and conversions.', icon: 'ruler-combined' },
+        { id: 'atomic', name: 'Atoms, Ion and Molecules', description: 'Atomic structure, ions, molecules, and chemical formulas.', icon: 'flask' },
+        { id: 'intro', name: 'Chemistry Introduction', description: 'Introduction to chemistry, its branches, and importance in everyday life.', icon: 'book' },
+    ];
+    const FILE_TYPES = ['PDF', 'DOCX', 'PPTX', 'TXT', 'JPG', 'PNG'];
+
+    let db;
+    let currentFileUpload = null;
+    let currentFilter = { search: '', type: '', category: '' };
+
+    // --- IndexedDB Functions ---
+    function initDB() {
+        return new Promise((resolve, reject) => {
+            if (!('indexedDB' in window)) { reject(new Error("IndexedDB not supported.")); return; }
+            const request = indexedDB.open(DB_NAME, 1);
+            request.onerror = (event) => reject(new Error(`DB Error: ${event.target.errorCode}`));
+            request.onupgradeneeded = (event) => {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                }
+            };
+            request.onsuccess = (event) => { db = event.target.result; resolve(db); };
+        });
+    }
+
+    function getTransaction(mode) {
+        return db.transaction([STORE_NAME], mode).objectStore(STORE_NAME);
+    }
+
+    function saveFile(fileObj) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.add(fileObj);
+            
+            transaction.oncomplete = () => resolve(request.result);
+            transaction.onerror = (event) => reject(event.target.error);
+            request.onerror = (event) => reject(event.target.error);
+        });
+    }
+
+    function getAllFiles() {
+        return new Promise((resolve, reject) => {
+            if (!db) return reject(new Error("DB not initialized"));
+            const request = getTransaction('readonly').getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = (event) => reject(event.target.error);
+        });
+    }
+
+    function getFileById(id) {
+        return new Promise((resolve, reject) => {
+            const request = getTransaction('readonly').get(id);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = (event) => reject(event.target.error);
+        });
+    }
+
+    function deleteFile(id) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.delete(id);
+            
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = (event) => reject(new Error(`Transaction failed: ${event.target.error.name}`));
+            request.onerror = (event) => reject(new Error(`Delete request failed: ${event.target.error.name}`));
+        });
+    }
+
+    function clearAllFiles() {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.clear();
+            
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = (event) => reject(new Error(`Transaction failed: ${event.target.error.name}`));
+            request.onerror = (event) => reject(new Error(`Clear request failed: ${event.target.error.name}`));
+        });
+    }
+
+    // --- UI/DOM Helpers ---
+
+    function populateTopics() {
+        const grid = document.getElementById('topics-grid');
+        grid.innerHTML = '';
+        TOPICS.forEach(topic => {
+            const card = document.createElement('div');
+            card.className = 'topic-card';
+            card.innerHTML = `
+                <h3><i class="fas fa-${topic.icon}" style="color: var(--accent-cyan);"></i> ${topic.name}</h3>
+                <p>${topic.description}</p>
+                <a href="#all-files-section" onclick="filterByCategory('${topic.id}', event)">Browse Files <i class="fas fa-arrow-right"></i></a>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function populateFiltersAndSelects() {
+        const topicSelect = document.getElementById('upload-category');
+        const categoryFilter = document.getElementById('file-category-filter');
+        const typeFilter = document.getElementById('file-type-filter');
+
+        const categoryOptions = TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        topicSelect.innerHTML = categoryOptions;
+        categoryFilter.innerHTML = `<option value="">Filter by Category</option>` + categoryOptions;
+        typeFilter.innerHTML = `<option value="">Filter by Type</option>` + FILE_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    async function renderFilesList() {
+        try {
+            const allFiles = await getAllFiles();
+            const listBody = document.getElementById('files-list');
+            const { search, type, category } = currentFilter;
+            listBody.innerHTML = '';
+
+            const filteredFiles = allFiles
+                .sort((a, b) => b.timestamp - a.timestamp)
+                .filter(file => {
+                    const matchesSearch = file.name.toLowerCase().includes(search.toLowerCase()) || file.categoryName.toLowerCase().includes(search.toLowerCase());
+                    const matchesType = type === '' || file.type === type;
+                    const matchesCategory = category === '' || file.category === category;
+                    return matchesSearch && matchesType && matchesCategory;
+                });
+
+            if (filteredFiles.length === 0) {
+                document.getElementById('no-files-message').classList.remove('hide');
+            } else {
+                document.getElementById('no-files-message').classList.add('hide');
+                filteredFiles.forEach(file => {
+                    const row = listBody.insertRow();
+                    const date = new Date(file.timestamp).toLocaleDateString();
+                    row.innerHTML = `
+                        <td style="color:var(--text-light);">${file.icon} ${file.name}</td>
+                        <td class="text-muted">${file.categoryName}</td>
+                        <td style="font-weight:600; color:var(--accent-cyan);">${file.type}</td>
+                        <td class="text-muted">${date}</td>
+                        <td>
+                            <button class="file-action-btn view" onclick="openFileViewer(${file.id}, '${file.type}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="file-action-btn download" onclick="downloadFile(${file.id})">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button class="file-action-btn delete" onclick="confirmDelete(${file.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    `;
+                });
+            }
+        } catch (error) {
+            console.error("Error rendering file list:", error);
+            alertStatus(`System Error: Could not load files: ${error.message}`, 'danger');
+        }
+    }
+
+    // --- File Viewer/Download Logic ---
+
+    async function openFileViewer(fileId, fileType) {
+        try {
+            const file = await getFileById(fileId);
+            if (!file) {
+                alertStatus("View Error: File not found in the repository.", 'danger');
+                return;
+            }
+
+            const viewerModal = document.getElementById('file-viewer-modal');
+            const viewerContent = document.getElementById('file-viewer-content');
+            document.getElementById('viewer-file-name').textContent = file.name;
+            viewerContent.innerHTML = '<p class="text-muted" style="margin-top: 150px;"><i class="fas fa-spinner fa-spin"></i> Loading file content...</p>';
+            viewerModal.classList.add('active');
+
+            let dataUrl = file.data ? URL.createObjectURL(file.data) : null;
+
+            if (fileType === 'TXT') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    viewerContent.innerHTML = `<pre style="text-align:left; padding: 20px; color:var(--text-light);">${e.target.result}</pre>`;
+                };
+                reader.readAsText(file.data);
+            } else if (fileType === 'JPG' || fileType === 'PNG') {
+                viewerContent.innerHTML = `<img src="${dataUrl}" alt="${file.name}" style="max-width: 100%; height: auto; display: block; margin: 0 auto;">`;
+            } else if (fileType === 'PDF') {
+                viewerContent.innerHTML = `
+                    <iframe src="${dataUrl}" style="width: 100%; height: 600px; border: none;" title="PDF Viewer"></iframe>
+                    <p style="margin-top:15px;" class="text-muted"><i class="fas fa-info-circle" style="color: var(--accent-cyan);"></i> PDF viewer embedded directly for simple viewing.</p>
+                `;
+            } else if (fileType === 'DOCX' || fileType === 'PPTX') {
+                viewerContent.innerHTML = `
+                    <div style="padding: 30px; border: 2px dashed var(--danger); border-radius: 10px; margin-top: 30px; background: rgba(245, 101, 101, 0.1);">
+                        <i class="fas fa-exclamation-triangle" style="color: var(--danger); font-size: 3em; margin-bottom: 20px;"></i>
+                        <p style="font-weight: bold; font-size: 1.2em; color: var(--danger);">In-App Preview Unavailable</p>
+                        <p class="text-muted">File type (${fileType}) requires external software. Please use the **Download** button to view the original file.</p>
+                        <button class="file-action-btn download mt-20" onclick="downloadFile(${file.id}); closeModal('file-viewer-modal');"><i class="fas fa-download"></i> Download Original File</button>
+                    </div>
+                `;
+            } else {
+                viewerContent.innerHTML = `<p style="margin-top: 150px;" class="text-muted">Preview not available for this file type (${fileType}).</p>`;
+            }
+        } catch (error) {
+            console.error("View operation failed:", error);
+            alertStatus(`View Error: Could not retrieve file: ${error.message}`, 'danger');
+        }
+    }
+
+    async function downloadFile(fileId) {
+        let url = null;
+        try {
+            const file = await getFileById(fileId);
+            
+            if (!file || !(file.data instanceof Blob)) {
+                alertStatus("Download Error: File data is missing or corrupted. Try re-uploading.", 'danger');
+                return;
+            }
+            
+            // Fix: Ensure Blob is valid and URL is created reliably
+            url = URL.createObjectURL(file.data);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            alertStatus(`Download started for **${file.name}**!`, 'success');
+            
+        } catch (e) {
+            console.error("Download Error:", e);
+            alertStatus(`Download failed (Code: ${e.name}). Check browser console for details or ensure file is properly stored.`, 'danger');
+        } finally {
+            if (url) {
+                // Clean up the created URL object to free memory
+                URL.revokeObjectURL(url);
+            }
+        }
+    }
+
+    function confirmDelete(fileId) {
+        const modal = document.getElementById('delete-confirm-modal');
+        document.getElementById('confirm-delete-btn').onclick = async () => {
+            closeModal('delete-confirm-modal');
+            try {
+                await deleteFile(fileId);
+                alertStatus(`File deleted successfully!`, 'success');
+                renderFilesList();
+            } catch (error) {
+                console.error("Delete failed:", error);
+                alertStatus(`Error deleting file: ${error.message}`, 'danger');
+            }
+        };
+        modal.classList.add('active');
+    }
+
+    function confirmClearAllFiles() {
+        const modal = document.getElementById('clear-all-confirm-modal');
+        document.getElementById('confirm-clear-all-btn').onclick = async () => {
+            closeModal('clear-all-confirm-modal');
+            try {
+                await clearAllFiles();
+                alertStatus(`**ALL** files successfully removed from the repository.`, 'success');
+                renderFilesList();
+            } catch (error) {
+                console.error("Clear all failed:", error);
+                alertStatus(`Error clearing files: ${error.message}`, 'danger');
+            }
+        };
+        modal.classList.add('active');
+    }
+    
+    // --- Upload Handlers ---
+
+    function handleFileSelection(files) {
+        const file = files[0];
+
+        if (!file) return;
+
+        const fileSizeMB = file.size / 1024 / 1024;
+        if (fileSizeMB > MAX_FILE_SIZE_MB) {
+            alertStatus(`<i class="fas fa-times-circle"></i> File size (${fileSizeMB.toFixed(2)} MB) exceeds the limit of ${MAX_FILE_SIZE_MB} MB.`, 'danger');
+            return;
+        }
+
+        const fileType = file.name.split('.').pop().toUpperCase();
+        if (!FILE_TYPES.includes(fileType)) {
+            alertStatus(`<i class="fas fa-times-circle"></i> File type .${fileType} is not supported. Supported: ${FILE_TYPES.join(', ')}.`, 'danger');
+            return;
+        }
+
+        currentFileUpload = file;
+
+        document.getElementById('file-metadata-form').classList.remove('hide');
+        document.getElementById('upload-status').innerHTML = `<p><i class="fas fa-check-circle text-success"></i> Ready: **${file.name}** (${fileType}, ${fileSizeMB.toFixed(2)} MB)</p>`;
+        document.getElementById('upload-section').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('upload-progress-container').style.display = 'none';
+        document.getElementById('upload-progress-bar').style.width = '0%';
+    }
+
+    async function processFileUpload() {
+        if (!currentFileUpload) {
+            alertStatus('No file selected for upload.', 'warning');
+            return;
+        }
+
+        const file = currentFileUpload;
+        const selectedCategoryId = document.getElementById('upload-category').value;
+        const category = TOPICS.find(t => t.id === selectedCategoryId);
+
+        if (!category) {
+            alertStatus('Please select a category.', 'danger');
+            return;
+        }
+
+        const progressBarContainer = document.getElementById('upload-progress-container');
+        const progressBar = document.getElementById('upload-progress-bar');
+        const statusElement = document.getElementById('upload-status');
+
+        progressBarContainer.style.display = 'block';
+        progressBar.style.width = '0%';
+        statusElement.innerHTML = `<p style="color: var(--accent-blue);"><i class="fas fa-spinner fa-spin"></i> Processing and saving **${file.name}**...</p>`;
+
+        // Simulate progress bar filling
+        const progressSteps = 10;
+        for (let i = 1; i <= progressSteps; i++) {
+            progressBar.style.width = `${(i / progressSteps) * 90}%`;
+            await new Promise(r => setTimeout(r, 70));
+        }
+
+        try {
+            const fileType = file.name.split('.').pop().toUpperCase();
+            const icon = getFileIcon(fileType);
+            const fileBlob = new Blob([file], { type: file.type });
+
+            const fileObj = {
+                name: file.name,
+                type: fileType,
+                size: file.size,
+                category: category.id,
+                categoryName: category.name,
+                timestamp: Date.now(),
+                data: fileBlob,
+                icon: `<i class="${icon}"></i>`
+            };
+
+            const newFileId = await saveFile(fileObj);
+            progressBar.style.width = '100%';
+            alertStatus(`<i class="fas fa-check-circle"></i> **${file.name}** uploaded successfully! (ID: ${newFileId})`, 'success');
+            renderFilesList();
+        } catch (error) {
+            console.error("Upload Error:", error);
+            alertStatus(`<i class="fas fa-times-circle"></i> Upload failed: Not enough storage or error: ${error.message}`, 'danger');
+        } finally {
+            currentFileUpload = null;
+            document.getElementById('file-metadata-form').classList.add('hide');
+            setTimeout(() => {
+                progressBarContainer.style.display = 'none';
+                progressBar.style.width = '0%';
+            }, 1000);
+        }
+    }
+
+    // --- General UI/App Flow Functions ---
+
+    function transitionToMainApp() {
+        document.getElementById('welcome-screen').style.opacity = '0';
+        document.getElementById('welcome-screen').style.visibility = 'hidden';
+
+        const mainApp = document.getElementById('main-app');
+        mainApp.style.opacity = '1';
+        mainApp.style.visibility = 'visible';
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.remove('active');
+        if (modalId === 'file-viewer-modal') {
+             // Clean up viewer content
+            document.getElementById('file-viewer-content').innerHTML = '';
+             // Clean up data URL to free memory
+            const iframe = document.querySelector('#file-viewer-content iframe');
+            if (iframe && iframe.src) {
+                URL.revokeObjectURL(iframe.src);
+            }
+        }
+    }
+
+    function alertStatus(message, type) {
+        const statusElement = document.getElementById('upload-status');
+        statusElement.className = `mt-20 text-center text-${type}`;
+        statusElement.style.border = `2px solid var(--${type})`;
+        statusElement.innerHTML = `<p>${message}</p>`;
+        setTimeout(() => {
+            statusElement.innerHTML = '';
+            statusElement.style.border = 'none';
+        }, 6000);
+    }
+
+    function filterByCategory(categoryId, event) {
+        event.preventDefault();
+        currentFilter.category = categoryId;
+        document.getElementById('file-category-filter').value = categoryId;
+        renderFilesList();
+        document.getElementById('all-files-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getFileIcon(type) {
+        switch (type) {
+            case 'PDF': return 'far fa-file-pdf';
+            case 'DOCX': return 'far fa-file-word';
+            case 'PPTX': return 'far fa-file-powerpoint';
+            case 'TXT': return 'far fa-file-alt';
+            case 'JPG':
+            case 'PNG': return 'far fa-file-image';
+            default: return 'far fa-file';
+        }
+    }
+
+    // --- Event Listeners and Initialization ---
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            await initDB();
+            populateTopics();
+            populateFiltersAndSelects();
+            renderFilesList();
+        } catch (e) {
+            document.getElementById('main-app').innerHTML = `<p style="text-align:center; color:var(--danger); margin-top:50px; padding: 20px; background: var(--bg-secondary); border: 2px solid var(--danger);">
+                Critical Error: Cannot initialize local database. Please ensure your browser supports IndexedDB and try again. ${e.message}</p>`;
+            console.error("Initialization Failed:", e);
+        }
+
+        // Drag and Drop Logic
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'), false);
+        });
+
+        dropArea.addEventListener('drop', (e) => handleFileSelection(e.dataTransfer.files), false);
+        dropArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleFileSelection(e.target.files));
+
+        // Search and Filter Listeners
+        document.getElementById('file-search').addEventListener('input', (e) => {
+            currentFilter.search = e.target.value;
+            renderFilesList();
+        });
+        document.getElementById('file-type-filter').addEventListener('change', (e) => {
+            currentFilter.type = e.target.value;
+            renderFilesList();
+        });
+        document.getElementById('file-category-filter').addEventListener('change', (e) => {
+            currentFilter.category = e.target.value;
+            renderFilesList();
+        });
+
+        // Anchor Link Scroll Fix & Active Nav
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const navLink = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+                if (navLink) {
+                    navLink.classList.remove('active');
+                    if (entry.isIntersecting) {
+                        navLink.classList.add('active');
+                    }
+                }
+            });
+        }, { threshold: 0.5, rootMargin: "-50% 0px -50% 0px" });
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+        
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href.startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({ behavior: 'smooth' });
+                    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Back to Top Button
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('back-to-top');
+            if (window.scrollY > 500) {
+                backToTop.style.display = 'flex';
+            } else {
+                backToTop.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
